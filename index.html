@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXORA AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b14;color:white;font-family:Arial}
+header{padding:20px;border-bottom:1px solid #303951}
+.logo{font-size:25px;color:#8b9cff;font-weight:bold}
+main{max-width:850px;margin:auto;padding:25px 16px}
+.welcome{text-align:center;margin:65px 0 35px}
+.welcome h1{font-size:38px}
+.welcome span{color:#8b9cff}
+.welcome p{color:#9ca6bc}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.tool{background:#151b2b;border:1px solid #303951;padding:17px;border-radius:14px}
+.chat{min-height:260px;background:#101625;border:1px solid #303951;border-radius:15px;padding:15px;margin-bottom:15px}
+.message{padding:13px;margin:10px 0;border-radius:12px;background:#202b42;white-space:pre-wrap;line-height:1.5}
+.user{background:#303b60}
+.input-area{display:flex;gap:8px}
+input{flex:1;min-width:0;padding:15px;border-radius:12px;background:#151b2b;color:white;border:1px solid #39445d}
+button{border:0;border-radius:12px;padding:14px 18px;background:#7187ff;color:white;font-weight:bold}
+footer{text-align:center;color:#778198;padding:25px}
+@media(max-width:500px){.welcome h1{font-size:30px}}
+</style>
+</head>
+<body>
+<header><div class="logo">✦ NEXORA AI</div></header>
+<main>
+<section class="welcome">
+<h1>Welcome to <span>NEXORA AI</span></h1>
+<p>Your intelligent AI workspace</p>
+</section>
+
+<div class="tools">
+<div class="tool">✦ AI Assistant</div>
+<div class="tool">✍️ Writing Assistant</div>
+<div class="tool">💻 Coding Assistant</div>
+<div class="tool">📚 Study Assistant</div>
+</div>
+
+<div class="chat" id="chat">
+<div class="message">Hello! I am NEXORA AI. How can I help you?</div>
+</div>
+
+<div class="input-area">
+<input id="prompt" placeholder="Ask anything...">
+<button id="send" onclick="sendMessage()">Send</button>
+</div>
+</main>
+<footer>© 2026 NEXORA AI</footer>
+
+<script>
+const API_URL = "https://nexora-ai-api.gaurasingh9193.workers.dev";
+
+async function sendMessage(){
+ const input=document.getElementById("prompt");
+ const chat=document.getElementById("chat");
+ const btn=document.getElementById("send");
+ const question=input.value.trim();
+ if(!question)return;
+
+ const user=document.createElement("div");
+ user.className="message user";
+ user.textContent=question;
+ chat.appendChild(user);
+ input.value="";
+ btn.disabled=true;
+
+ const loading=document.createElement("div");
+ loading.className="message";
+ loading.textContent="NEXORA AI is thinking...";
+ chat.appendChild(loading);
+
+ try{
+  const response=await fetch(API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:question})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error || "Request failed");
+  loading.textContent=data.reply || "No response received.";
+ }catch(error){
+  loading.textContent="Connection error: "+error.message;
+ }
+ btn.disabled=false;
+ chat.scrollTop=chat.scrollHeight;
+}
+
+document.getElementById("prompt").addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
+});
+</script>
+</body>
+</html>
